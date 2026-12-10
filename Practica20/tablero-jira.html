@@ -99,10 +99,104 @@
             <input type="text" id="taskInput" class="inp" placeholder="Añadir una tarea...">
             <button id="addBtn" class="btn-add">Crear</button>
         </div>
-        <ul id="taskList" class="taskList">
+        <ul id="taskList" class="task-list">
 
         </ul>
     </div>
+
+    <script>
+        let tasks = [];
+
+        const input = document.getElementById("taskInput");
+        const addBtn = document.querySelector(".btn-add");
+        const list = document.querySelector(".task-list");
+
+        input.addEventListener('keydown', (evt) => {
+            if (evt.key === 'Enter') addTask();
+        });
+
+        addBtn.addEventListener('click', addTask);
+
+        function addTask() {
+            const text = input.value.trim();
+            if (text === '') return;
+
+            const newTask = {
+                id: Date.now(),
+                text: text,
+                complete: false
+            };
+
+            tasks.push(newTask);
+            input.value = '';
+
+            render();
+        }
+
+        function render() {
+            list.innerHTML = '';
+
+            tasks.forEach(task => {
+                const listItem = document.createElement('li');
+
+                listItem.className = `task-item ${task.complete ? 'completed' : ''}`;
+                listItem.dataset.id = task.id;
+
+                const span = document.createElement('span');
+                span.textContent = task.text;
+
+                const actions = document.createElement('div');
+                actions.className = 'actions';
+
+                const btnEdit = document.createElement('button');
+                btnEdit.className = 'btn-edit';
+                btnEdit.textContent = 'lapiz';
+
+                const btnDelete = document.createElement('button');
+                btnDelete.className = 'btn-delete';
+                btnDelete.textContent = 'x';
+
+                actions.appendChild(btnEdit);
+                actions.appendChild(btnDelete);
+
+                listItem.appendChild(span);
+                listItem.appendChild(actions);
+
+                list.appendChild(listItem);
+            });
+
+        }
+
+        list.addEventListener('click', (evt) => {
+            const item = evt.target.closest('li');
+            if (!item) return;
+
+            const id = parseInt(item.dataset.id);
+
+            if (evt.target.classList.contains("btn-delete")) {
+                tasks = tasks.filter(elemento => elemento.id !== id);
+                render();
+            } else if (evt.target.classList.contains("btn-edit")) {
+                const task = tasks.find(elemento => elemento.id === id);
+
+                const newTask = prompt("Editar tarea: ", task.text);
+
+                if (newTask && newTask.trim() !== '') {
+                    task.text = newTask.trim();
+                    render();
+                }
+
+            } else if (evt.target.tagName !== 'BUTTON') {
+                const task = tasks.find(elemento => elemento.id === id);
+                if (task) {
+                    task.complete = !task.complete;
+                    render();
+                }
+            }
+        });
+
+
+    </script>
 
 </body>
 
